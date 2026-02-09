@@ -578,7 +578,24 @@ def init_futu_connection(host: str = '127.0.0.1', port: int = 11111) -> bool:
         logger.info(f"Initializing Futu connection to {host}:{port}")
 
         # Initialize quote context
-        quote_ctx = OpenQuoteContext(host=host, port=port)
+        # Initialize quote context with 3 second timeout
+        # Initialize quote context with signal-based timeout
+        import signal
+
+        def timeout_handler(signum, frame):
+            raise TimeoutError("Connection timeout to Futu OpenD")
+
+        # Set old signal handler
+        old_handler = signal.signal(signal.SIGALRM, timeout_handler)
+
+        try:
+            # Set 3 second timeout
+            signal.alarm(3)
+            quote_ctx = OpenQuoteContext(host=host, port=port)
+            signal.alarm(0)  # Cancel alarm
+        finally:
+            # Restore old signal handler
+            signal.signal(signal.SIGALRM, old_handler)
 
         # Initialize trade context if needed
         if os.getenv('FUTU_ENABLE_TRADING', '0') == '1':
@@ -620,8 +637,10 @@ def init_futu_connection(host: str = '127.0.0.1', port: int = 11111) -> bool:
 
     except Exception as e:
         error_msg = f"Failed to initialize Futu connection: {str(e)}"
-        logger.error(error_msg)
-        return False
+        logger.warning(error_msg)
+        logger.warning("MCP server will start in degraded mode (tools will return connection errors)")
+        # Return True to allow server to start even without Futu connection
+        return True
 
 @asynccontextmanager
 async def lifespan(server: Server):

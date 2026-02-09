@@ -1,5 +1,5 @@
 [project]
-name = "futu-stock-mcp-server"
+name = "iflow-mcp_shuizhengqi-futu-stock-mcp-server"
 version = "0.1.8"
 description = "A Model Context Protocol (MCP) server for accessing Futu OpenAPI functionality"
 readme = "README.md"
@@ -80,4 +80,4 @@ select = ["E", "F", "I", "N", "W", "B", "UP"]
 managed = true
 dev-dependencies = [
     "psutil"
-] 
+]
